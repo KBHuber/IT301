@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+
+<body>
+  <h1>Welcome, Student</h1>
+
+  <p id="gradeText"></p>
+
+  <h3>Test Your Input</h3>
+
+  <textarea id="studentInput" rows="3" cols="50" placeholder="Enter something here"></textarea>
+
+  <button id="showInput">Display Input</button>
+
+  <div id="output"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+
+  <script>
+    // Firebase Config
+    const firebaseConfig = {
+      apiKey: "AIzaSyD65mAYBbneSwMTnkbw_tPe2gRm1kX7SEo",
+      authDomain: "studentdatabase-fac34.firebaseapp.com",
+      projectId: "studentdatabase-fac34",
+      storageBucket: "studentdatabase-fac34.firebasestorage.app",
+      messagingSenderId: "587077485624",
+      appId: "1:587077485624:web:061882a30d7e2b9a3ad2cd"
+    };
+
+    // Initialize Firebase
+    const app = firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+
+    const gradeText = document.getElementById("gradeText");
+
+    auth.onAuthStateChanged(async function (user) {
+      if (user === null) {
+        window.location.href = "login.html";
+        return;
+      }
+      db.collection("users")
+        .doc(user.uid)
+        .update({
+          role: "faculty"
+        })
+        .then(() => {
+          console.log("Role updated!");
+        })
+        .catch(error => {
+          console.log("Access denied:", error.message);
+        });
+      const snapshot = await db.collection("students")
+        .doc(user.uid).get();
+      gradeText.textContent = "Grade: " + snapshot.data().grade;
+    });
+
+    document.getElementById("showInput").addEventListener("click", function () {
+
+      const input = document.getElementById("studentInput").value;
+
+      document.getElementById("output").textContent = input;
+
+    });
+
+
+  </script>
+</body>
+
+</html>

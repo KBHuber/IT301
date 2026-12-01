@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+
+<body>
+  <input type="email" id="email">
+  <input type="password" id="password">
+  <button id="login">Login</button>
+  <p id="message"></p>
+  <!-- Connects to Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <!-- Accesses the database -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <!-- Handles user login -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script>
+    // Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyD65mAYBbneSwMTnkbw_tPe2gRm1kX7SEo",
+      authDomain: "studentdatabase-fac34.firebaseapp.com",
+      projectId: "studentdatabase-fac34",
+      storageBucket: "studentdatabase-fac34.firebasestorage.app",
+      messagingSenderId: "587077485624",
+      appId: "1:587077485624:web:061882a30d7e2b9a3ad2cd"
+    };
+    // Connect to Firebase
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    const email = document.getElementById('email');
+    const password = document.getElementById('password');
+    const log = document.getElementById('login');
+    const message = document.getElementById('message');
+    log.addEventListener('click', async () => {
+      try {
+        const cred = await auth.signInWithEmailAndPassword(
+          email.value.trim(), password.value);
+        const uid = cred.user.uid;
+
+        const userDoc = await db.collection("users").doc(uid).get();
+        const role = userDoc.data().role;
+        if (role === "faculty") {
+          window.location.href = "faculty.html";
+        } else {
+          window.location.href = "student.html";
+        }
+      } catch (error) {
+        message.textContent = "Login failed. Check your details.";
+      }
+    });
+  </script>
+</body>
+
+
+
+</html>
